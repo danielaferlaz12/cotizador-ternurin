@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ternu · Cotizador a Crochet</title>
+  <style>
+    :root {
+      --oliva-oscuro: #3f4d36;
+      --oliva: #5d6e4e;
+      --oliva-claro: #ecefe6;
+      --crema-fondo: #f7f3ea;
+      --crema-tarjeta: #fffdf9;
+      --crema-suave: #f2ede2;
+      --texto: #272a23;
+      --suave: #656b5d;
+      --borde: #dfd9cb;
+      --acento: #876944;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: var(--crema-fondo);
+      color: var(--texto);
+      line-height: 1.55;
+      padding: 28px 16px 56px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .deco-esquina {
+      position: fixed;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.24;
+      color: var(--oliva);
+    }
+
+    .deco-sup-izq { top: 12px; left: 10px; width: 140px; height: 140px; }
+    .deco-sup-der { top: 18px; right: 12px; width: 120px; height: 120px; }
+    .deco-inf-izq { bottom: 14px; left: 12px; width: 125px; height: 125px; }
+    .deco-inf-der { bottom: 12px; right: 10px; width: 145px; height: 145px; }
+
+    .contenedor {
+      max-width: 720px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    @keyframes aparecer {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes salto {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); color: var(--acento); }
+      100% { transform: scale(1); }
+    }
+
+    header {
+      background-color: var(--crema-tarjeta);
+      border: 1px solid var(--borde);
+      border-top: 4px solid var(--oliva);
+      padding: 24px 26px;
+      border-radius: 18px;
+      margin-bottom: 16px;
+      animation: aparecer 0.45s ease both;
+    }
+
+    header h1 {
+      font-size: 1.55rem;
+      color: var(--oliva-oscuro);
+      margin-bottom: 6px;
+    }
+
+    header .subtitulo {
+      font-size: 0.95rem;
+      color: var(--suave);
+    }
+
+    .intro-box {
+      background-color: var(--crema-suave);
+      border: 1px solid var(--borde);
+      border-radius: 16px;
+      padding: 18px 22px;
+      margin-bottom: 18px;
+      animation: aparecer 0.48s ease both;
+    }
+
+    .intro-box p {
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+    }
+
+    .intro-box p:last-child {
+      margin-bottom: 0;
+      color: var(--suave);
+      font-size: 0.9rem;
+    }
+
+    .bloque {
+      background-color: var(--crema-tarjeta);
+      border: 1px solid var(--borde);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 15px;
+      animation: aparecer 0.52s ease both;
+    }
+
+    .bloque h2 {
+      font-size: 1.05rem;
+      color: var(--oliva-oscuro);
+      margin-bottom: 12px;
+    }
+
+    .opcion {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 13px;
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      background-color: var(--crema-tarjeta);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .opcion:last-child { margin-bottom: 0; }
+
+    .opcion:hover {
+      border-color: var(--oliva);
+      background-color: var(--oliva-claro);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(63, 77, 54, 0.09);
+    }
+
+    .opcion-izq {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .precio-tag {
+      font-weight: 700;
+      color: var(--oliva-oscuro);
+      white-space: nowrap;
+      font-size: 0.92rem;
+    }
+
+    .aclaracion-escala {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: var(--suave);
+      padding: 10px 13px;
+      border-radius: 11px;
+      background-color: var(--crema-suave);
+      border: 1px dashed var(--borde);
+    }
+
+    .resumen-box {
+      background-color: var(--crema-tarjeta);
+      border: 2px dashed var(--oliva);
+      border-radius: 18px;
+      padding: 20px 22px;
+      margin-top: 20px;
+      animation: aparecer 0.56s ease both;
+    }
+
+    .fila-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+
+    .total-grande {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--oliva-oscuro);
+    }
+
+    .animar-precio {
+      animation: salto 0.3s ease;
+    }
+
+    .adelanto-texto {
+      font-size: 0.95rem;
+      color: var(--acento);
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .botones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    button:active { transform: scale(0.96); }
+
+    .btn-principal { background-color: var(--oliva-oscuro); color: var(--crema-tarjeta); }
+    .btn-principal:hover { background-color: var(--oliva); }
+
+    .btn-whatsapp { background-color: var(--oliva); color: var(--crema-tarjeta); }
+    .btn-whatsapp:hover { background-color: var(--oliva-oscuro); }
+
+    .btn-secundario { background-color: var(--crema-suave); color: var(--texto); border: 1px solid var(--borde); }
+    .btn-secundario:hover { background-color: var(--oliva-claro); }
+
+    .aviso-copiado {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: var(--oliva-oscuro);
+      font-weight: 600;
+      min-height: 20px;
+    }
+
+    .nota-regla {
+      font-size: 0.85rem;
+      color: var(--suave);
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <svg class="deco-esquina deco-sup-izq" viewBox="0 0 140 140" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M18 124 C32 88, 62 52, 108 22" />
+    <path d="M44 92 C32 86, 26 76, 30 68 C40 70, 46 80, 44 92 Z" />
+    <path d="M52 82 C62 88, 72 86, 76 76 C66 72, 56 74, 52 82 Z" />
+    <path d="M68 62 C56 56, 52 46, 58 38 C68 42, 72 52, 68 62 Z" />
+    <path d="M78 50 C88 56, 98 54, 102 44 C92 40, 82 42, 78 50 Z" />
+    <circle cx="114" cy="18" r="3" />
+  </svg>
+
+  <svg class="deco-esquina deco-sup-der" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="56" cy="62" r="28" />
+    <path d="M32 50 C46 56, 68 54, 83 48" />
+    <path d="M30 66 C48 72, 68 70, 84 64" />
+    <path d="M44 36 C54 48, 62 66, 66 88" />
+    <path d="M84 62 C98 58, 104 72, 92 80 C84 85, 88 96, 102 94" />
+  </svg>
+
+  <svg class="deco-esquina deco-inf-izq" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="58" cy="64" r="26" />
+    <path d="M35 54 C50 60, 68 58, 82 52" />
+    <path d="M36 70 C52 74, 68 72, 82 68" />
+    <path d="M48 39 C58 52, 64 68, 66 89" />
+  </svg>
+
+  <svg class="deco-esquina deco-inf-der" viewBox="0 0 140 140" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M122 122 C96 96, 66 72, 34 54" />
+    <path d="M104 104 C106 90, 100 80, 90 78 C90 88, 96 98, 104 104 Z" />
+    <path d="M86 88 C74 92, 64 88, 62 78 C72 76, 82 80, 86 88 Z" />
+    <circle cx="28" cy="50" r="3" />
+  </svg>
+
+  <div class="contenedor">
+    <header>
+      <h1>Prendas a Crochet para Ternurines</h1>
+      <p class="subtitulo">Tejidos a mano en escala diminuta · Estética cálida y hecha con calma</p>
+    </header>
+
+    <section class="intro-box">
+      <p>
+        ¡Bienvenida! Aquí puedes armar tu cotización paso a paso para ropita tejida a crochet pensada para figuras en miniatura. Cada pieza se teje a pedido cuidando los detalles y la escala.
+      </p>
+      <p>
+        Solo elige el nivel de la prenda, la escala, el material y los extras que desees: el total y el adelanto del 50% se calculan solos y puedes enviarlo directo por WhatsApp.
+      </p>
+    </section>
+
+    <section class="bloque">
+      <h2>1. Nivel o tipo de prenda</h2>
+      <label class="opcion">
+        <span class="opcion-izq">
+          <input type="radio" name="nivel" value="22" data-nombre="Nivel 1: Básica / Mini (~1h)" checked>
+          <span>Nivel 1: Básica / Mini (suétercito recto, gorro, bufanda)</span>
+        </span>
+        <span class="precio-tag">22 Bs.</span>
+      </label>
+
+      <label class="opcion">
+        <span class="opcion-izq">
+          <input type="radio" name="nivel" value="35" data-nombre="Nivel 2: Intermedia / Con forma (~2-3h)">
+          <span>Nivel 2: Intermedia / Con forma (chaleco con botón, enterizo)</span>
+        </span>
+        <span class="precio-tag">35 Bs.</span>
+      </label>
+
+      <label class="opcion">
+        <span class="opcion-izq">
+          <input type="radio" name="nivel" value="50" data-nombre="Nivel 3: Elaborada / Especial (~3-4h)">
+          <span>Nivel 3: Elaborada / Especial (vestido con vuelo, abrigo)</span>
+        </span>
+        <span class="precio-tag">50 Bs.</span>
+      </label>
+    </section>
+
+    <section class="bloque">
+      <h2>2. Molde o escala</h2>
+      <label class="opcion">
+        <span class="opcion-izq">
+          <input type="radio" name="molde" value="0" data-nombre="Ternurines" checked>
+          <span>Ternurines</span>
+        </span>
+        <span class="precio-tag">+0 Bs.</span>
+      </label>
+
+      <label class="opcion">
+        <span class="opcion-izq">
+          <input type="radio" name="molde" value="5" data-nombre="Li'l Woodzeez">
+          <span>Li'l Woodzeez</span>
+        </span>
+        <span class="precio-tag">+5 Bs.</span>
+      </label>
+    </section>
+
+    <section class="bloque">
+      <h2>3. Tipo de material</h2>
+      <label class="opcion">
+        <span class="opcion-izq">
+          <input type="radio" name="material" value="0" data-nombre="Hilo" checked>
+          <span>Hilo</span>
+        </span>
+        <span class="precio-tag">+0 Bs.</span>
+      </label>
+
+      <label class="opcion">
+        <span class="opcion-izq">
+          <input type="radio" name="material" value="0" data-nombre="Lana">
+          <span>Lana</span>
+        </span>
+        <span class="precio-tag">+0 Bs.</span>
+      </label>
+    </section>
+
+    <section class="bloque">
+      <h2>4. Botones, accesorios y decoraciones</h2>
+      <label class="opcion">
+        <span class="opcion-izq">
+          <input type="checkbox" class="extra" value="1" data-nombre="Botones a presión">
+          <span>Botones a presión</span>
+        </span>
+        <span class="precio-tag">+1 Bs.</span>
+      </label>
+
+      <label class="opcion">
+        <span class="opcion-izq">
+          <input type="checkbox" class="extra" value="2" data-nombre="Botones de plástico">
+          <span>Botones de plástico</span>
+        </span>
+        <span class="precio-tag">+2 Bs.</span>
+      </label>
+
+      <label class="opcion">
+        <span class="opcion-izq">
+          <input type="checkbox" class="extra" value="4" data-nombre="Accesorio mini extra (bisutería mini, moños, etc.)">
+          <span>Accesorio mini extra (bisutería mini, moños, etc.)</span>
+        </span>
+        <span class="precio-tag">+4 Bs.</span>
+      </label>
+
+      <label class="opcion">
+        <span class="opcion-izq">
+          <input type="checkbox" class="extra" value="7" data-nombre="Decoración extra (bolsillo, bufanda, capucha)">
+          <span>Decoración extra (bolsillo, bufanda, capucha)</span>
+        </span>
+        <span class="precio-tag">+7 Bs.</span>
+      </label>
+    </section>
+
+    <section class="bloque">
+      <h2>5. Diseño específico con imagen de referencia</h2>
+      <label class="opcion">
+        <span class="opcion-izq">
+          <input type="checkbox" id="disenoImagen" value="5" data-nombre="Diseño específico con imagen de referencia">
+          <span>Quiero un diseño específico a partir de una imagen de referencia</span>
+        </span>
+        <span class="precio-tag">+5 Bs.</span>
+      </label>
+      <p class="aclaracion-escala">
+        Aclaración: cualquier diseño se adapta a escala para cualquiera de los moldes (Ternurines o Li'l Woodzeez). Al enviar tu cotización, mándame la imagen directo por el chat.
+      </p>
+    </section>
+
+    <section class="resumen-box">
+      <div class="fila-total">
+        <span>Total estimado de la prenda:</span>
+        <span class="total-grande" id="totalBs">22 Bs.</span>
+      </div>
+      <div class="adelanto-texto" id="adelantoBs">Adelanto del 50% para iniciar tejido: 11 Bs.</div>
+
+      <div class="botones">
+        <button type="button" class="btn-whatsapp" id="btnWhatsapp">Enviar cotización por WhatsApp</button>
+        <button type="button" class="btn-principal" id="btnCopiar">Copiar resumen</button>
+        <button type="button" class="btn-secundario" id="btnLimpiar">Reiniciar</button>
+      </div>
+      <div class="aviso-copiado" id="avisoCopiado"></div>
+      <p class="nota-regla">
+        Trabajo a pedido: se inicia con 50% de adelanto. Entregas en días fijos según agenda.
+      </p>
+    </section>
+  </div>
+
+  <script>
+    const NUMERO_WHATSAPP = "59169718258";
+
+    const totalEl = document.getElementById("totalBs");
+    const adelantoEl = document.getElementById("adelantoBs");
+    const disenoImagenEl = document.getElementById("disenoImagen");
+    const btnWhatsapp = document.getElementById("btnWhatsapp");
+    const btnCopiar = document.getElementById("btnCopiar");
+    const btnLimpiar = document.getElementById("btnLimpiar");
+    const avisoEl = document.getElementById("avisoCopiado");
+
+    function obtenerSeleccion() {
+      const nivelInput = document.querySelector('input[name="nivel"]:checked');
+      const moldeInput = document.querySelector('input[name="molde"]:checked');
+      const materialInput = document.querySelector('input[name="material"]:checked');
+      const extrasInputs = Array.from(document.querySelectorAll(".extra:checked"));
+
+      let total = Number(nivelInput.value) + Number(moldeInput.value) + Number(materialInput.value);
+      const detalles = [
+        `${nivelInput.dataset.nombre} (${nivelInput.value} Bs.)`,
+        `Escala: ${moldeInput.dataset.nombre} (+${moldeInput.value} Bs.)`,
+        `Material: ${materialInput.dataset.nombre}`
+      ];
+
+      extrasInputs.forEach((item) => {
+        total += Number(item.value);
+        detalles.push(`${item.dataset.nombre} (+${item.value} Bs.)`);
+      });
+
+      if (disenoImagenEl.checked) {
+        total += Number(disenoImagenEl.value);
+        detalles.push(`${disenoImagenEl.dataset.nombre} (+${disenoImagenEl.value} Bs.)`);
+      }
+
+      const adelanto = total * 0.5;
+      return { total, adelanto, detalles };
+    }
+
+    function armarMensaje() {
+      const { total, adelanto, detalles } = obtenerSeleccion();
+      const lineas = [
+        "¡Hola! Me gustaría cotizar esta prenda a crochet:",
+        ...detalles.map((d) => `• ${d}`),
+        `Total estimado: ${total} Bs.`,
+        `Adelanto (50%): ${adelanto} Bs.`
+      ];
+
+      if (disenoImagenEl.checked) {
+        lineas.push("Te envío aquí mismo mi imagen de referencia.");
+      }
+
+      return lineas.join("\n");
+    }
+
+    function actualizarTotales() {
+      const { total, adelanto } = obtenerSeleccion();
+      totalEl.textContent = `${total} Bs.`;
+      adelantoEl.textContent = `Adelanto del 50% para iniciar tejido: ${adelanto} Bs.`;
+
+      totalEl.classList.remove("animar-precio");
+      void totalEl.offsetWidth;
+      totalEl.classList.add("animar-precio");
+    }
+
+    document.querySelectorAll("input").forEach((input) => {
+      input.addEventListener("change", () => {
+        avisoEl.textContent = "";
+        actualizarTotales();
+      });
+    });
+
+    btnLimpiar.addEventListener("click", () => {
+      document.querySelectorAll(".extra").forEach((item) => {
+        item.checked = false;
+      });
+      disenoImagenEl.checked = false;
+      document.querySelector('input[name="nivel"][value="22"]').checked = true;
+      document.querySelector('input[name="molde"][value="0"]').checked = true;
+      document.querySelector('input[name="material"][data-nombre="Hilo"]').checked = true;
+      avisoEl.textContent = "Selección restablecida.";
+      actualizarTotales();
+    });
+
+    btnCopiar.addEventListener("click", async () => {
+      const texto = armarMensaje();
+      try {
+        await navigator.clipboard.writeText(texto);
+        avisoEl.textContent = "¡Copiado! Ya puedes pegarlo donde quieras.";
+      } catch {
+        avisoEl.textContent = "No se pudo copiar automáticamente.";
+      }
+    });
+
+    btnWhatsapp.addEventListener("click", () => {
+      const mensajeCodificado = encodeURIComponent(armarMensaje());
+      const url = `https://wa.me/${NUMERO_WHATSAPP}?text=${mensajeCodificado}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    });
+
+    actualizarTotales();
+  </script>
+</body>
+</html>
